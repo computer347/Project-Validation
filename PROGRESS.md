@@ -2,13 +2,13 @@
 
 **Tier:** Tool
 **Phase:** 1 Skeleton
-**Next step:** Phase 1: pre-registration schema + project template, then `ledger new/validate/run/verdict/build-site` crude loop.
+**Next step:** Mike runs the core loop himself (steps below) and confirms; then Phase 2.
 
 ## How to run it
-- Run: not yet (`uv run ledger …` coming in Phase 1)
+- Run: `uv run ledger --help` (new, validate, run, verdict, build-site)
 - Test: `uv run pytest -q`
 - State check: `python3 tools/check_state.py`
-- Try the core loop yourself: not yet available.
+- Try the core loop yourself (in a scratch clone so the public repo gets no test project; see the Phase 1 hand-off message): 1. `uv run ledger new demo` → projects/demo/ 2. fill hypothesis/falsifier, `uv run ledger validate demo` → OK 3. commit + push the spec 4. add analysis/run.py + config.yaml, commit 5. `uv run ledger run demo` twice → 1 trial 6. `uv run ledger verdict demo` → verdict.yaml 7. `uv run ledger build-site` → one row in site/out/index.html
 
 ## Assumptions
 - macOS, zsh, Apple Silicon — checked (`uname`, shell)
@@ -59,19 +59,26 @@ Tool tier deployed to GitHub Pages. Details in builder `references/phase-4-ship.
 - [ ] Version, date, and where it runs recorded below —
 
 ## Works (with evidence)
+- Core loop end to end in a scratch repo with a local bare origin (2026-11-20): `ledger new demo-noise` → created; blank template → `validate` exit 1 naming hypothesis/falsifier; `value: "too low"` → exit 1 `kill_criteria/0/value: 'too low' is not of type 'number'`; analysis before spec commit → `run` refused + check_state FAILED + hook blocked commit; spec pushed then analysis committed → hook OK; 3 runs (A, A, B) → "Distinct trials so far: 2"; code-only edit → 3 trials; verdict → killed (multiple_testing t=-0.80 vs 3.00; placebo listed not_checked); pre-registration edited after analysis → verdict refused; `build-site` → one row, status killed, "0 of 2" checks
+- Project files exempt from the root PROGRESS.md rule; no message suggests --no-verify — 2 new tests failed first, then `uv run pytest -q` → 10 passed
 - Spec-before-analysis rule in `tools/check_state.py` (SPEC criterion 3) — `uv run pytest -q` → 8 passed; 6 of the 8 failed on their assertions before the rule existed (2026-11-20)
 
 ## Unverified
+- Site push-time cell against real GitHub for a project: the scratch loop has no GitHub remote (showed "no GitHub push record found"); the activity API itself was checked on 4b081dc. Check on the first real project.
 
 ## Known bugs
 
 ## Stubs / fakes
+- harness/ledger_harness/packs/finance.py — only multiple_testing is built; oos_split, costs, subperiod, placebo, size_exclusion appear in verdicts as not_checked ("not built yet") until Phase 2
+- harness/ledger_harness/cli.py — holdout is not enforced yet (run log column is always "no"); Phase 2
+- harness/ledger_harness/site_build.py — unstyled HTML table; ui-design in Phase 2
 
 ## Overrides
 
 ## Releases
 
 ## Log (ten most recent; git has the rest)
+- 2026-11-20: Phase 1 skeleton loop built and run end to end in scratch; check_state no longer asks for root PROGRESS.md on project files nor suggests --no-verify.
 - 2026-11-20: Phase 1 started: uv project (Python 3.15.2), central config, spec-first rule + tests, hook runs fast tests.
 - 2026-11-20: Q19: `ledger suggest` added to SPEC as criterion 11 (Phase 3).
 - 2026-11-20: Q18: general core + finance check pack (D-006, SPEC spec change).

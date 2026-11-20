@@ -126,6 +126,27 @@ def test_pre_commit_blocks_staged_analysis_before_push(repo):
     assert "not pushed" in out
 
 
+def test_pre_commit_allows_project_analysis_without_root_progress(repo):
+    # Project files are the project's own record; the ledger's root PROGRESS.md
+    # rule applies only to the ledger's code.
+    p = project(repo)
+    (p / "SPEC.md").write_text(PREREG)
+    commit(repo, "spec")
+    sh(repo, "git", "push", "-q", "origin", "main")
+    (p / "analysis" / "run.py").write_text("x = 1\n")
+    sh(repo, "git", "add", "-A")
+    code, out = check(repo, "--pre-commit")
+    assert code == 0, out
+
+
+def test_no_message_suggests_no_verify(repo):
+    (repo / "tool.py").write_text("x = 1\n")
+    sh(repo, "git", "add", "-A")
+    code, out = check(repo, "--pre-commit")
+    assert code == 1
+    assert "--no-verify" not in out
+
+
 def test_spec_first_errors_never_suggest_no_verify(repo):
     p = project(repo)
     (p / "SPEC.md").write_text(PREREG)

@@ -5,3 +5,4 @@ __pycache__/
 *.textClipping
 .env
 data/raw/
+site/out/

@@ -238,20 +238,22 @@ def check_stubs(root, progress_text, report):
 def check_git(root, report, pre_commit):
     if git(root, "rev-parse", "--is-inside-work-tree") is None:
         return
+    cfg = load_ledger_config(root)
+    own = (lambda n: not n.startswith(cfg.PROJECTS_DIRNAME + "/")) if cfg else (lambda n: True)
     if pre_commit:
         staged = git(root, "diff", "--cached", "--name-only")
         names = [n for n in (staged or "").splitlines() if n.strip()]
-        if any(is_code(Path(n)) for n in names) and "PROGRESS.md" not in names:
+        # Files under projects/ are each project's own record, not the ledger's code.
+        if any(is_code(Path(n)) and own(n) for n in names) and "PROGRESS.md" not in names:
             report.error(
-                "Code is staged but PROGRESS.md is not. Update it and stage it "
-                "(or commit with --no-verify if this change truly doesn't affect it)."
+                "Code is staged but PROGRESS.md is not. Update PROGRESS.md and stage it."
             )
         return
     last = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--root", "HEAD")
     if last is None:
         return
     names = [n for n in last.splitlines() if n.strip()]
-    if any(is_code(Path(n)) for n in names) and "PROGRESS.md" not in names:
+    if any(is_code(Path(n)) and own(n) for n in names) and "PROGRESS.md" not in names:
         report.warn("The last commit changed code without updating PROGRESS.md.")
 
 
