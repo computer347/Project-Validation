@@ -2,6 +2,16 @@
 
 One entry per significant choice. Newest first. Keep each short.
 
+## D-006: General core with check packs (2026-11-20)
+- **Choice:** a check is a function in a named pack (`ledger_harness/packs/<pack>/`) returning `{passed, value, threshold, detail, evidence_level}`. The pre-registration declares `pack` and `planned_checks`; the verdict contains exactly those. v1 ships `finance`.
+- **Default I almost used:** six hard-coded finance checks in the verdict schema (the blueprint).
+- **Options considered:** A — fixed finance checks / B — general core + one pack / C — several packs in v1.
+- **Constraints that decided it:** Mike will use the ledger for future, non-finance projects (Q4, Q18), and no second pack has a real project to test it against yet.
+- **Assumptions:** other domains' checks fit the same result shape (safe: `value` and `detail` are free-form; the shape is the reviewer-style record, not a statistic).
+- **Why:** same v1 effort; avoids a schema rewrite at the first non-finance project. Confirmed by Mike (Q18).
+- **Reversal trigger:** a second pack whose checks don't fit the result shape.
+- **Status:** active
+
 ## D-005: Site generator (2026-11-20)
 - **Choice:** `site/build.py` renders Jinja2 templates to static HTML in `site/out/`; published on GitHub Pages.
 - **Default I almost used:** a JS static-site generator (Astro).

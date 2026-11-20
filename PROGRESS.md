@@ -14,7 +14,8 @@
 - macOS, zsh, Apple Silicon — checked (`uname`, shell)
 - Python 3.15.2 + uv 0.13.8 work for the stack — checked (D-001)
 - Repo `computer347/Project-Validation` public and empty, gh logged in as computer347 — checked (`gh repo view`, `gh auth status`)
-- GitHub activity API keeps push times long-term — assumed (D-003; verify in Phase 1)
+- GitHub activity API records each push with a server timestamp — checked (`gh api repos/computer347/Project-Validation/activity` → branch_creation, after=4b081dc, 2026-11-20T20:56:57Z). It records only the pushed head, so a spec commit's push time = the earliest push whose head has it as an ancestor.
+- GitHub activity API keeps those records long-term — unknown (cannot be checked today; fallback in D-003 is a GitHub Action that records each push's server time)
 - Multiple-testing rule, status mapping, E0–E3 meanings, 20% size cut — asked (Q16)
 - Planted Sharpe 1.5 survives the full default verdict ~98% of the time — checked (own simulation, 2,000 runs, iid normal, 20% holdout: 0.980; Sharpe 0.8: 0.788)
 - A fresh clone has no pre-commit hook until `core.hooksPath` is set — checked (review F11); Phase 1: `ledger` warns when it is unset
@@ -70,6 +71,7 @@ Tool tier deployed to GitHub Pages. Details in builder `references/phase-4-ship.
 ## Releases
 
 ## Log (ten most recent; git has the rest)
+- 2026-11-20: Q18: general core + finance check pack (D-006, SPEC spec change).
 - 2026-11-20: Phase 0 signed off by Mike in chat ("yes push, signed off"); pushed to origin/main.
 - 2026-11-20: Phase 0 review (route Full read, 11 findings): F1 changed the positive-control gate (Q14), F2–F11 fixed in SPEC/CLAUDE/DECISIONS; Q15–Q17 answered.
 - 2026-11-20: Phase 0. Grill-me run and confirmed (`docs/decisions-2026-11-20-grill-me.md`); SPEC, DECISIONS (D-001..D-005), state files, `tools/check_state.py` copied unchanged, pre-commit hook installed.
