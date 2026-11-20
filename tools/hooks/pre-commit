@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks the commit if the builder state check fails.
+# Phase 1 adds: the spec-before-analysis rule and the fast tests.
+exec python3 tools/check_state.py --pre-commit
