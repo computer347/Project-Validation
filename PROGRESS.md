@@ -2,7 +2,7 @@
 
 **Tier:** Tool
 **Phase:** 0 Spec
-**Next step:** Phase 0 review (reviewer, owner Mike), then Mike's OK to push the Phase 0 commit; then Phase 1 skeleton, starting with `uv init` and extending `tools/check_state.py` with the spec-before-analysis rule.
+**Next step:** Phase 1 skeleton: `uv init`, extend `tools/check_state.py` with the spec-before-analysis rule, verify GitHub activity API push times (D-003).
 
 ## How to run it
 - Run: not yet (Phase 1 adds `uv run ledger …`)
@@ -70,5 +70,6 @@ Tool tier deployed to GitHub Pages. Details in builder `references/phase-4-ship.
 ## Releases
 
 ## Log (ten most recent; git has the rest)
+- 2026-11-20: Phase 0 signed off by Mike in chat ("yes push, signed off"); pushed to origin/main.
 - 2026-11-20: Phase 0 review (route Full read, 11 findings): F1 changed the positive-control gate (Q14), F2–F11 fixed in SPEC/CLAUDE/DECISIONS; Q15–Q17 answered.
 - 2026-11-20: Phase 0. Grill-me run and confirmed (`docs/decisions-2026-11-20-grill-me.md`); SPEC, DECISIONS (D-001..D-005), state files, `tools/check_state.py` copied unchanged, pre-commit hook installed.
