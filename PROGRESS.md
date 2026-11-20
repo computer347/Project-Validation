@@ -1,12 +1,12 @@
 # PROGRESS: Method Ledger (Project-Validation)
 
 **Tier:** Tool
-**Phase:** 0 Spec
-**Next step:** Phase 1 skeleton: `uv init`, extend `tools/check_state.py` with the spec-before-analysis rule, verify GitHub activity API push times (D-003).
+**Phase:** 1 Skeleton
+**Next step:** Phase 1: pre-registration schema + project template, then `ledger new/validate/run/verdict/build-site` crude loop.
 
 ## How to run it
-- Run: not yet (Phase 1 adds `uv run ledger …`)
-- Test: not yet (Phase 1 adds `uv run pytest`)
+- Run: not yet (`uv run ledger …` coming in Phase 1)
+- Test: `uv run pytest -q`
 - State check: `python3 tools/check_state.py`
 - Try the core loop yourself: not yet available.
 
@@ -59,6 +59,7 @@ Tool tier deployed to GitHub Pages. Details in builder `references/phase-4-ship.
 - [ ] Version, date, and where it runs recorded below —
 
 ## Works (with evidence)
+- Spec-before-analysis rule in `tools/check_state.py` (SPEC criterion 3) — `uv run pytest -q` → 8 passed; 6 of the 8 failed on their assertions before the rule existed (2026-11-20)
 
 ## Unverified
 
@@ -71,6 +72,7 @@ Tool tier deployed to GitHub Pages. Details in builder `references/phase-4-ship.
 ## Releases
 
 ## Log (ten most recent; git has the rest)
+- 2026-11-20: Phase 1 started: uv project (Python 3.15.2), central config, spec-first rule + tests, hook runs fast tests.
 - 2026-11-20: Q19: `ledger suggest` added to SPEC as criterion 11 (Phase 3).
 - 2026-11-20: Q18: general core + finance check pack (D-006, SPEC spec change).
 - 2026-11-20: Phase 0 signed off by Mike in chat ("yes push, signed off"); pushed to origin/main.

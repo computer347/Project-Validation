@@ -1,4 +1,5 @@
 #!/bin/sh
-# Blocks the commit if the builder state check fails.
-# Phase 1 adds: the spec-before-analysis rule and the fast tests.
-exec python3 tools/check_state.py --pre-commit
+# Blocks the commit if the builder state check (including the spec-before-analysis
+# rule) or the fast tests fail.
+python3 tools/check_state.py --pre-commit || exit 1
+uv run --frozen pytest -q || exit 1

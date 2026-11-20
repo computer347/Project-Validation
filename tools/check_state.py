@@ -255,6 +255,88 @@ def check_git(root, report, pre_commit):
         report.warn("The last commit changed code without updating PROGRESS.md.")
 
 
+def load_ledger_config(root):
+    """The ledger's central config, loaded by path (stdlib only), or None."""
+    path = root / "harness" / "ledger_harness" / "config.py"
+    if not path.exists():
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("ledger_config", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def is_ancestor(root, older, newer):
+    try:
+        res = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", older, newer],
+            cwd=str(root), capture_output=True, text=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return res.returncode == 0
+
+
+def spec_first_problems(root, slug, cfg):
+    """Why analysis code in projects/<slug> is not allowed yet ([] if it is).
+
+    Rule (SPEC criterion 3, DECISIONS D-003): the commit that first added the
+    pre-registration block must be on <remote>/<branch> and a strict ancestor of
+    the first commit touching analysis/.
+    """
+    rel = "%s/%s" % (cfg.PROJECTS_DIRNAME, slug)
+    spec_rel = "%s/%s" % (rel, cfg.PROJECT_SPEC_NAME)
+    ana_rel = "%s/%s" % (rel, cfg.ANALYSIS_DIRNAME)
+    remote_ref = "%s/%s" % (cfg.GIT_REMOTE, cfg.GIT_BRANCH)
+    if git(root, "rev-parse", "--is-inside-work-tree") is None:
+        return ["%s has analysis code, but this is not a git repository, so the spec-first order cannot be shown." % rel]
+    out = git(root, "log", "--reverse", "--format=%H", "-S", cfg.PREREG_HEADING, "--", spec_rel)
+    commits = (out or "").split()
+    if not commits:
+        spec_path = root / spec_rel
+        if spec_path.exists() and cfg.PREREG_HEADING in read(spec_path):
+            return ["%s has analysis code, but its pre-registration block is not committed. "
+                    "Commit and push %s first, then add analysis code." % (rel, spec_rel)]
+        return ["%s has analysis code, but %s has no pre-registration block ('%s'). "
+                "Write the block, commit and push it, then add analysis code." % (rel, spec_rel, cfg.PREREG_HEADING)]
+    prereg = commits[0]
+    if git(root, "rev-parse", "--verify", "--quiet", remote_ref) is None:
+        return ["%s has analysis code, but %s does not exist locally, so the pre-registration "
+                "commit %s is not pushed. Push it, then add analysis code." % (rel, remote_ref, prereg[:7])]
+    if not is_ancestor(root, prereg, remote_ref):
+        return ["%s has analysis code, but its pre-registration commit %s is not pushed to %s. "
+                "Push the spec first, then add analysis code." % (rel, prereg[:7], remote_ref)]
+    out = git(root, "log", "--reverse", "--format=%H", "--", ana_rel)
+    first_analysis = (out or "").split()[:1]
+    if first_analysis:
+        a = first_analysis[0]
+        if a == prereg:
+            return ["%s: the pre-registration block and analysis code were added in the same commit %s. "
+                    "The spec must be pushed before analysis code exists." % (rel, a[:7])]
+        if not is_ancestor(root, prereg, a):
+            return ["%s: analysis commit %s is not after the pre-registration commit %s." % (rel, a[:7], prereg[:7])]
+    return []
+
+
+def check_projects(root, report):
+    cfg = load_ledger_config(root)
+    if cfg is None:
+        return
+    with_analysis = set()
+    for p in project_files(root):
+        parts = p.relative_to(root).parts
+        if len(parts) >= 4 and parts[0] == cfg.PROJECTS_DIRNAME and parts[2] == cfg.ANALYSIS_DIRNAME:
+            with_analysis.add(parts[1])
+    for slug in sorted(with_analysis):
+        for msg in spec_first_problems(root, slug, cfg):
+            report.error(msg)
+    if git(root, "rev-parse", "--is-inside-work-tree") is not None and not git(root, "config", "core.hooksPath"):
+        report.warn("git core.hooksPath is not set, so the pre-commit hook does not run. "
+                    "Run: git config core.hooksPath tools/hooks")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check builder-skill state files.")
     parser.add_argument("root", nargs="?", default=".", help="project root (default: .)")
@@ -338,6 +420,7 @@ def main():
                 report.error("%s is required at %s tier but is missing." % (name, tier))
 
     check_git(root, report, args.pre_commit)
+    check_projects(root, report)
 
     for msg in report.errors:
         print("ERROR: " + msg)
