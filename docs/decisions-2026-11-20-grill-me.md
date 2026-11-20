@@ -43,6 +43,7 @@ Follow-ups after the Phase 0 review (same day):
 - Q15 Schema: one JSON Schema for the pre-registration block inside SPEC.md is fine.
 - Q16 Rules: multiple-testing bar, status mapping, E0–E3 meanings and the 20% size cut accepted.
 - Q17 Trial hash: include the analysis source content.
+- Q19 Suggestions: `ledger suggest` in v1 as a Phase 3 feature, sources limited to pack defaults, power calculation and literature; refused once the project has data.
 - Q18 Scope: general core + finance check pack (each project's spec declares its checks; other packs added when a real project needs one).
 
 Not asked; chosen by Claude as implementation details: the Jinja2 library, SHA-256 truncated to 12 hex characters for the run log, and the CLI name `ledger`.
